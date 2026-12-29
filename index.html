@@ -6,8 +6,8 @@
 <title>סימולטור קפיצי רפורמר</title>
 <meta name="claude:search" content="סימולטור אינטראקטיבי של קפיצי רפורמר פילאטיס, Balanced Body ו־Merrithew (STOTT). בוחרים קפיצים לפי צבע, גוררים את העגלה באצבע ורואים את המרחק וההתנגדות בגרף. Pilates reformer spring resistance simulator.">
 <style>
-:root{--bg:#f4f3f0;--card:#fff;--ink:#1c1d1f;--muted:#6b6e73;--line:#dddbd5;--wood:#dcbc8c;--wood2:#c9a470;--pad:#33363b;--metal:#8d949c;--frame:#5c636d;--floor:#ece9e3;--wht:#a3a7ae;--blk:#000}
-@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1e2023;--ink:#eeeef0;--muted:#9a9ea5;--line:#34373c;--wood:#a8875a;--wood2:#8b6d46;--pad:#4a4e55;--metal:#b4bac1;--frame:#767d87;--floor:#26282c;--wht:#e9ebee;--blk:#6d7077}}
+:root{--bg:#f4f3f0;--card:#fff;--ink:#1c1d1f;--muted:#6b6e73;--line:#dddbd5;--wood:#dcbc8c;--wood2:#c9a470;--pad:#33363b;--metal:#8d949c;--frame:#5c636d;--floor:#ece9e3;--wht:#a3a7ae}
+@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1e2023;--ink:#eeeef0;--muted:#9a9ea5;--line:#34373c;--wood:#a8875a;--wood2:#8b6d46;--pad:#4a4e55;--metal:#b4bac1;--frame:#767d87;--floor:#26282c;--wht:#e9ebee}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 main{max-width:980px;margin:0 auto;padding:8px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
@@ -96,15 +96,16 @@ const BRANDS={
     order:['green','red','yellow','blue','red'], def:[false,true,false,false,false],
     src:'Balanced Body Signature Springs: הערכים נקראו מגרף ההתנגדות ולכן הם בקירוב. הגרף מתחיל ב־6 אינץ׳ (15.2 ס״מ), ומתחת לזה זו הערכה בקו ישר (מקווקוו). טווח: 36 אינץ׳ (91 ס״מ). מצב מוט הקפיצים (1/2/3) לא נכלל.'},
   mw:{max:43,from:0,
-    types:{black:{he:'שחור',w:'125%',c:'var(--blk)',t:9,r:1.56},red:{he:'אדום',w:'100%',c:'#d8383a',t:6.75,r:1.25},blue:{he:'כחול',w:'50%',c:'#2f66d0',t:3.5,r:.625},white:{he:'לבן',w:'25%',c:'var(--wht)',t:2.75,r:.311}},
-    order:['black','red','red','red','blue','white'], def:[false,false,true,false,false,false],
-    src:'Merrithew Spring Resistance Chart: התנגדות = מתח התחלתי + קצב × התארכות. למתח ההתחלתי היצרן נותן טווח, והסימולטור משתמש באמצע שלו (לבן 2.75, כחול 3.5, אדום 6.75, שחור 9 lb). סטיית היצרן בקצב: ±5%. טווח: 43 אינץ׳ (109 ס״מ) במצב 1/1.'}
+    types:{red:{he:'אדום',w:'100%',c:'#d8383a',t:6.75,r:1.25},blue:{he:'כחול',w:'50%',c:'#2f66d0',t:3.5,r:.625},white:{he:'לבן',w:'25%',c:'var(--wht)',t:2.75,r:.311}},
+    order:['red','red','blue','white'], def:[false,true,false,false],
+    src:'Merrithew Spring Resistance Chart: התנגדות = מתח התחלתי + קצב × התארכות. למתח ההתחלתי היצרן נותן טווח, והסימולטור משתמש באמצע שלו (לבן 2.75, כחול 3.5, אדום 6.75). סטיית היצרן בקצב: ±5%. טווח: 43 אינץ׳ (109 ס״מ) במצב 1/1.'}
 };
 const KG=.45359, IN=2.54, PX=180/43, HOOK=68, HOME=168;
 const saved=(window.claude&&window.claude.hot&&window.claude.hot.data)||{};
 let brand=saved.brand||'bb', sel=saved.sel||{bb:[...BRANDS.bb.def],mw:[...BRANDS.mw.def]};
 let T,ORDER,XPOS,MAX,FROM,on;
-function load(){const B=BRANDS[brand];T=B.types;ORDER=B.order;MAX=B.max;FROM=B.from;on=sel[brand];XPOS=ORDER.map((k,i)=>ORDER.length>5?199-28*i:197-34*i)}
+function load(){const B=BRANDS[brand];T=B.types;ORDER=B.order;MAX=B.max;FROM=B.from;on=sel[brand];XPOS=ORDER.map((k,i)=>129+34*((ORDER.length-1)/2-i))}
+for(const k in BRANDS)if(sel[k]?.length!==BRANDS[k].order.length)sel[k]=[...BRANDS[k].def];
 load();
 let metric=saved.metric??true, ret=saved.ret??true;
 let d=0, peak=0, raf=0, demo=false;
@@ -250,7 +251,7 @@ function drag(svg,toInch){
   svg.addEventListener('pointerdown',e=>{
     if(id!==null)return;const p=pt(e);
     if(svg===bed&&p.y<HOME+d*PX-4){ // spring area: tap toggles
-      const i=XPOS.findIndex(x=>Math.abs(x-p.x)<(ORDER.length>5?14:17));if(i>=0&&p.y>HOOK-12)toggle(i);return}
+      const i=XPOS.findIndex(x=>Math.abs(x-p.x)<17);if(i>=0&&p.y>HOOK-12)toggle(i);return}
     stop();id=e.pointerId;svg.setPointerCapture(id);start={p,d};peak=d;
     if(svg===chart)set(toInch(p,start));
   });
