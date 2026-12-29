@@ -237,8 +237,8 @@ $('unit').onclick=()=>{metric=!metric;refresh()};
 $('demo').onclick=()=>{
   if(demo){stop();springBack();return}
   stop();demo=true;peak=0;$('demo').setAttribute('aria-pressed',true);$('demo').textContent='■ עצור';
-  const t0=performance.now()-Math.acos(1-2*Math.min(d,30)/30)/Math.PI*1800;
-  const tick=t=>{set(15*(1-Math.cos((t-t0)/1800*Math.PI)));raf=requestAnimationFrame(tick)};
+  const t0=performance.now()-Math.acos(1-2*Math.min(d,MAX)/(MAX))/Math.PI*1800;
+  const tick=t=>{set(MAX/2*(1-Math.cos((t-t0)/1800*Math.PI)));raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
 };
 refresh();
