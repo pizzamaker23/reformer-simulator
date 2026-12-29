@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>סימולטור קפיצי רפורמר</title>
-<meta name="claude:search" content="סימולטור אינטראקטיבי של קפיצי רפורמר פילאטיס. בוחרים קפיצים לפי צבע, גוררים את העגלה באצבע ורואים את המרחק וההתנגדות בגרף. Pilates reformer spring resistance simulator.">
+<meta name="claude:search" content="סימולטור אינטראקטיבי של קפיצי רפורמר פילאטיס, Balanced Body ו־Merrithew (STOTT). בוחרים קפיצים לפי צבע, גוררים את העגלה באצבע ורואים את המרחק וההתנגדות בגרף. Pilates reformer spring resistance simulator.">
 <style>
-:root{--bg:#f4f3f0;--card:#fff;--ink:#1c1d1f;--muted:#6b6e73;--line:#dddbd5;--wood:#dcbc8c;--wood2:#c9a470;--pad:#33363b;--metal:#8d949c;--frame:#5c636d;--floor:#ece9e3}
-@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1e2023;--ink:#eeeef0;--muted:#9a9ea5;--line:#34373c;--wood:#a8875a;--wood2:#8b6d46;--pad:#4a4e55;--metal:#b4bac1;--frame:#767d87;--floor:#26282c}}
+:root{--bg:#f4f3f0;--card:#fff;--ink:#1c1d1f;--muted:#6b6e73;--line:#dddbd5;--wood:#dcbc8c;--wood2:#c9a470;--pad:#33363b;--metal:#8d949c;--frame:#5c636d;--floor:#ece9e3;--wht:#a3a7ae;--blk:#000}
+@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1e2023;--ink:#eeeef0;--muted:#9a9ea5;--line:#34373c;--wood:#a8875a;--wood2:#8b6d46;--pad:#4a4e55;--metal:#b4bac1;--frame:#767d87;--floor:#26282c;--wht:#e9ebee;--blk:#6d7077}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 main{max-width:980px;margin:0 auto;padding:8px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.brands{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.brands button{padding:9px;font-size:14px;direction:ltr}
+.brands button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:700}
 .readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .readouts>div{padding:6px 12px}
 .lbl{font-size:12px;color:var(--muted)}
@@ -21,7 +24,7 @@ main{max-width:980px;margin:0 auto;padding:8px;display:grid;gap:6px;grid-templat
 .side{display:flex;flex-direction:column;gap:6px}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .sp{display:flex;align-items:center;gap:8px;padding:4px 8px;min-height:40px;text-align:start;opacity:.6}
-.sp i{width:18px;height:18px;border-radius:50%;border:4px solid var(--c);flex:none}
+.sp i{width:18px;height:18px;border-radius:50%;border:4px solid var(--c);flex:none;box-shadow:0 0 0 1px var(--muted)}
 .sp b{font-size:13px;display:block;line-height:1.15}
 .sp span{font-size:10px;color:var(--muted);display:block}
 .sp[aria-pressed=true]{opacity:1;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
@@ -43,11 +46,12 @@ summary{cursor:pointer}
 table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums;text-align:center}
 td,th{border-bottom:1px solid var(--line);padding:3px}
 p.note{margin-top:8px;color:var(--muted);line-height:1.5}
-@media (min-width:760px){main{grid-template-columns:1fr 1fr;align-items:start}.readouts{grid-column:1/-1}.stage{grid-row:span 4}#bed{height:74vh;max-height:720px}}
+@media (min-width:760px){main{grid-template-columns:1fr 1fr;align-items:start}.readouts,.brands{grid-column:1/-1}.stage{grid-row:span 4}#bed{height:74vh;max-height:720px}}
 </style>
 </head>
 <body>
 <main>
+  <div class="brands" id="brands"><button data-b="bb">Balanced Body</button><button data-b="mw">Merrithew</button></div>
   <div class="readouts">
     <div class="card"><div class="lbl">התנגדות כוללת</div><div class="big"><span id="force">0</span><small id="fu">ק״ג</small></div></div>
     <div class="card"><div class="lbl">מרחק העגלה</div><div class="big"><span id="dist">0</span><small id="du">ס״מ</small></div></div>
@@ -71,41 +75,56 @@ p.note{margin-top:8px;color:var(--muted);line-height:1.5}
     <button id="unit">ק״ג/ס״מ ⇄ lb/inch</button>
   </div>
   <details class="card">
-    <summary>הוראות שימוש (מבוסס על קפיצי Balanced Body)</summary>
-    <p class="note">מבוסס על קפיצי Balanced Body Signature. זה לא כלי רשמי של Balanced Body.<br>
-    1. בוחרים קפיצים לפי צבע, בכפתורים בצד או בלחיצה על הקפיץ.<br>
-    2. גוררים את העגלה למטה עם האצבע.<br>
-    3. ההתנגדות והמרחק מופיעים למעלה, ובגרף יש קו לכל צבע וקו עבה לסה״כ.<br>
-    4. כשמכבים ״חזרה קפיצית״, העגלה נשארת במקום.</p>
+    <summary>הוראות שימוש</summary>
+    <p class="note">1. בוחרים למעלה את היצרן: Balanced Body או Merrithew.<br>
+    2. בוחרים קפיצים לפי צבע, בכפתורים בצד או בלחיצה על הקפיץ.<br>
+    3. גוררים את העגלה למטה עם האצבע.<br>
+    4. ההתנגדות והמרחק מופיעים למעלה, ובגרף יש קו לכל צבע וקו עבה לסה״כ.<br>
+    5. כשמכבים ״חזרה קפיצית״, העגלה נשארת במקום.</p>
   </details>
   <details class="card">
     <summary>טבלת ערכים ומקור הנתונים</summary>
     <table id="tbl"></table>
-    <p class="note">הערכים נקראו מגרף ההתנגדות של Balanced Body Signature Springs ולכן הם בקירוב. הגרף מתחיל ב־6 אינץ׳ (15.2 ס״מ); מתחת לזה זו הערכה בקו ישר (מקווקוו). הסימולציה מניחה שמרחק העגלה שווה להתארכות בגרף, ומחברת את הקפיצים. היא לא כוללת חיכוך, מצב מוט הקפיצים (1/2/3), משקל גוף או רצועות וגלגלות.</p>
+    <p class="note" id="src"></p>
+    <p class="note">זה לא כלי רשמי של Balanced Body או Merrithew. הסימולציה מניחה שמרחק העגלה שווה להתארכות הקפיץ, ומחברת את הקפיצים. היא לא כוללת חיכוך, משקל גוף, רצועות וגלגלות.</p>
   </details>
 </main>
 <script>
-const T={green:{he:'ירוק',w:'כבד',c:'#2e9e4f',a:16.5,b:52.2},red:{he:'אדום',w:'בינוני',c:'#d8383a',a:15.1,b:43.5},blue:{he:'כחול',w:'קל',c:'#2f66d0',a:9.5,b:29.8},yellow:{he:'צהוב',w:'קל מאוד',c:'#e5ab10',a:5.15,b:16.5}};
-const ORDER=['green','red','yellow','blue','red'];   // as listed in the side panel
-const XPOS=[197,163,129,95,61];                      // hook x for each spring
-const KG=.45359, IN=2.54, MAX=36, PX=5, HOOK=68, HOME=168;
+const BRANDS={
+  bb:{max:36,from:6,
+    types:{green:{he:'ירוק',w:'כבד',c:'#2e9e4f',a:16.5,b:52.2},red:{he:'אדום',w:'בינוני',c:'#d8383a',a:15.1,b:43.5},yellow:{he:'צהוב',w:'קל מאוד',c:'#e5ab10',a:5.15,b:16.5},blue:{he:'כחול',w:'קל',c:'#2f66d0',a:9.5,b:29.8}},
+    order:['green','red','yellow','blue','red'], def:[false,true,false,false,false],
+    src:'Balanced Body Signature Springs: הערכים נקראו מגרף ההתנגדות ולכן הם בקירוב. הגרף מתחיל ב־6 אינץ׳ (15.2 ס״מ), ומתחת לזה זו הערכה בקו ישר (מקווקוו). טווח: 36 אינץ׳ (91 ס״מ). מצב מוט הקפיצים (1/2/3) לא נכלל.'},
+  mw:{max:43,from:0,
+    types:{black:{he:'שחור',w:'125%',c:'var(--blk)',t:9,r:1.56},red:{he:'אדום',w:'100%',c:'#d8383a',t:6.75,r:1.25},blue:{he:'כחול',w:'50%',c:'#2f66d0',t:3.5,r:.625},white:{he:'לבן',w:'25%',c:'var(--wht)',t:2.75,r:.311}},
+    order:['black','red','red','red','blue','white'], def:[false,false,true,false,false,false],
+    src:'Merrithew Spring Resistance Chart: התנגדות = מתח התחלתי + קצב × התארכות. למתח ההתחלתי היצרן נותן טווח, והסימולטור משתמש באמצע שלו (לבן 2.75, כחול 3.5, אדום 6.75, שחור 9 lb). סטיית היצרן בקצב: ±5%. טווח: 43 אינץ׳ (109 ס״מ) במצב 1/1.'}
+};
+const KG=.45359, IN=2.54, PX=180/43, HOOK=68, HOME=168;
 const saved=(window.claude&&window.claude.hot&&window.claude.hot.data)||{};
-let on=saved.on||[false,true,false,false,false], metric=saved.metric??true, ret=saved.ret??true;
+let brand=saved.brand||'bb', sel=saved.sel||{bb:[...BRANDS.bb.def],mw:[...BRANDS.mw.def]};
+let T,ORDER,XPOS,MAX,FROM,on;
+function load(){const B=BRANDS[brand];T=B.types;ORDER=B.order;MAX=B.max;FROM=B.from;on=sel[brand];XPOS=ORDER.map((k,i)=>ORDER.length>5?199-28*i:197-34*i)}
+load();
+let metric=saved.metric??true, ret=saved.ret??true;
 let d=0, peak=0, raf=0, demo=false;
-window.claude?.hot?.snapshot?.(()=>({on,metric,ret}));
+window.claude?.hot?.snapshot?.(()=>({brand,sel,metric,ret}));
 
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 function el(p,tag,at={},text){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(text!=null)e.textContent=text;p.appendChild(e);return e}
-const lbAt=(k,x)=>T[k].a+(T[k].b-T[k].a)*(x-6)/30;
+const lbAt=(k,x)=>T[k].r!=null?T[k].t+T[k].r*x:T[k].a+(T[k].b-T[k].a)*(x-6)/30;
 const total=x=>ORDER.reduce((s,k,i)=>s+(on[i]?lbAt(k,x):0),0);
 const F=lb=>metric?lb*KG:lb, L=inch=>metric?inch*IN:inch;
 const fu=()=>metric?'ק״ג':'lb', du=()=>metric?'ס״מ':'inch';
 
 /* side panel */
 const side=$('side');
-ORDER.forEach((k,i)=>{const b=document.createElement('button');b.className='sp';b.style.setProperty('--c',T[k].c);
-  b.innerHTML=`<i></i><div><b>${T[k].he}</b><span>${T[k].w}</span></div>`;b.onclick=()=>toggle(i);side.appendChild(b)});
-const clr=document.createElement('button');clr.className='clear';clr.textContent='נתק הכל';clr.onclick=()=>{on=on.map(()=>false);refresh()};side.appendChild(clr);
+function buildSide(){
+  side.textContent='';
+  ORDER.forEach((k,i)=>{const b=document.createElement('button');b.className='sp';b.style.setProperty('--c',T[k].c);
+    b.innerHTML=`<i></i><div><b>${T[k].he}</b><span>${T[k].w}</span></div>`;b.onclick=()=>toggle(i);side.appendChild(b)});
+  const clr=document.createElement('button');clr.className='clear';clr.textContent='נתק הכל';clr.onclick=()=>{on.fill(false);refresh()};side.appendChild(clr);
+}
 function toggle(i){on[i]=!on[i];refresh()}
 
 /* reformer */
@@ -118,12 +137,8 @@ for(const y of[33,45])el(bed,'rect',{x:24,y,width:192,height:4,rx:2,fill:'var(--
 el(bed,'path',{d:'M14 40V14H226V40',fill:'none',stroke:'var(--frame)','stroke-width':6,'stroke-linejoin':'round'});
 el(bed,'rect',{x:50,y:7,width:140,height:14,rx:7,fill:'var(--pad)'});
 el(bed,'rect',{x:18,y:HOOK-8,width:204,height:9,rx:4.5,fill:'var(--frame)'});
-const springs=ORDER.map((k,i)=>{const g=el(bed,'g',{style:'cursor:pointer'});
-  const coil=el(g,'path',{fill:'none',stroke:'var(--metal)','stroke-width':2.2,'stroke-linejoin':'round'});
-  const stem=el(g,'line',{stroke:T[k].c,'stroke-width':3.5});
-  const ring=el(g,'circle',{r:8,fill:'none',stroke:T[k].c,'stroke-width':3.5});
-  el(bed,'path',{d:`M${XPOS[i]} ${HOOK}v10`,stroke:'var(--metal)','stroke-width':4,'stroke-linecap':'round'});
-  return{coil,stem,ring}});
+let springs=[];
+const spr=el(bed,'g',{});
 const ruler=el(bed,'g',{});
 const car=el(bed,'g',{});
 el(car,'rect',{x:22,y:HOME,width:196,height:118,rx:10,fill:'var(--pad)'});
@@ -132,6 +147,16 @@ el(car,'rect',{x:92,y:HOME+84,width:56,height:28,rx:12,fill:'var(--frame)'});
 const hint=el(car,'text',{x:120,y:HOME+40,'text-anchor':'middle',fill:'#fff','font-size':14,direction:'rtl'},'גררו אותי למטה');
 el(car,'path',{d:`M108 ${HOME+52}l12 12 12-12`,fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round'});
 
+function buildSprings(){
+  spr.textContent='';
+  springs=ORDER.map((k,i)=>{const g=el(spr,'g',{style:'cursor:pointer'});
+    const coil=el(g,'path',{fill:'none',stroke:'var(--metal)','stroke-width':2.2,'stroke-linejoin':'round'});
+    const stem=el(g,'line',{stroke:T[k].c,'stroke-width':3.5});
+    const rim=el(g,'circle',{r:8,fill:'none',stroke:'var(--muted)','stroke-width':5});
+    const ring=el(g,'circle',{r:8,fill:'none',stroke:T[k].c,'stroke-width':3.5});
+    el(spr,'path',{d:`M${XPOS[i]} ${HOOK}v10`,stroke:'var(--metal)','stroke-width':4,'stroke-linecap':'round'});
+    return{coil,stem,ring,rim}});
+}
 function drawBed(){
   const top=HOME+d*PX;
   car.setAttribute('transform',`translate(0 ${d*PX})`);
@@ -140,12 +165,12 @@ function drawBed(){
     let p=`M${x} ${c0}`;for(let j=0;j<n;j++)p+=`L${x+8} ${c0+h*(j+.25)}L${x-8} ${c0+h*(j+.75)}`;
     s.coil.setAttribute('d',p+`L${x} ${c1}`);
     s.stem.setAttribute('x1',x);s.stem.setAttribute('x2',x);s.stem.setAttribute('y1',ringY+8);s.stem.setAttribute('y2',c0);
-    s.ring.setAttribute('cx',x);s.ring.setAttribute('cy',ringY);
+    for(const c of[s.ring,s.rim]){c.setAttribute('cx',x);c.setAttribute('cy',ringY)}
   });
 }
 function drawRuler(){
   ruler.textContent='';
-  const step=metric?20:8, end=metric?80:32;
+  const step=metric?20:8, end=(metric?MAX*IN:MAX);
   for(let v=0;v<=end;v+=step){const y=HOME+(metric?v/IN:v)*PX;
     el(ruler,'line',{x1:18,x2:26,y1:y,y2:y,stroke:'var(--muted)','stroke-width':1.5});
     el(ruler,'text',{x:28,y:y+4,'font-size':11,fill:'var(--muted)'},v);}
@@ -158,18 +183,18 @@ let ymax=1, dyn;
 const cy=lb=>Y0-(Y0-Y1)*F(lb)/ymax;
 function drawChart(){
   chart.textContent='';
-  const peakF=F(total(MAX))||F(52.2), step=peakF>100?50:peakF>50?20:peakF>20?10:5;
+  const peakF=F(total(MAX))||F(lbAt(ORDER[0],MAX)), step=peakF>100?50:peakF>50?20:peakF>20?10:5;
   ymax=Math.ceil(peakF*1.08/step)*step;
   for(let v=0;v<=ymax;v+=step){const y=Y0-(Y0-Y1)*v/ymax;
     el(chart,'line',{x1:X0,x2:X1,y1:y,y2:y,stroke:'var(--line)'});
     el(chart,'text',{x:X0-5,y:y+4,'text-anchor':'end','font-size':10,fill:'var(--muted)'},v);}
-  for(let v=0;v<=MAX;v+=6)el(chart,'text',{x:cx(v),y:Y0+13,'text-anchor':'middle','font-size':10,fill:'var(--muted)'},Math.round(L(v)));
+  for(let i=0;i<=6;i++){const v=MAX*i/6;el(chart,'text',{x:cx(v),y:Y0+13,'text-anchor':'middle','font-size':10,fill:'var(--muted)'},Math.round(L(v)))}
   el(chart,'text',{x:X0,y:9,'font-size':10,fill:'var(--muted)',direction:'rtl','text-anchor':'end'},fu());
   el(chart,'text',{x:X1,y:166,'font-size':10,fill:'var(--muted)','text-anchor':'end'},metric?'cm':'inch');
-  const line=(fn,color,w)=>{for(const [a,b,dash] of[[0,6,'4 4'],[6,MAX,'']])
+  const line=(fn,color,w)=>{for(const [a,b,dash] of[[0,FROM,'4 4'],[FROM,MAX,'']])if(b>a)
     el(chart,'line',{x1:cx(a),y1:cy(fn(a)),x2:cx(b),y2:cy(fn(b)),stroke:color,'stroke-width':w,'stroke-dasharray':dash,'stroke-linecap':'round'})};
   const act=ORDER.filter((k,i)=>on[i]);
-  if(act.length>1){[...new Set(act)].forEach(k=>line(x=>lbAt(k,x),T[k].c,1.8));line(total,'var(--ink)',3.5)}
+  if(act.length>1){[...new Set(act)].forEach(k=>{line(x=>lbAt(k,x),T[k].c,2)});line(total,'var(--ink)',3.5)}
   else if(act.length)line(total,T[act[0]].c,3.5);
   else el(chart,'text',{x:(X0+X1)/2,y:80,'text-anchor':'middle','font-size':13,fill:'var(--muted)',direction:'rtl'},'בחרו קפיץ כדי לראות התנגדות');
   dyn=el(chart,'g',{});
@@ -197,14 +222,17 @@ function update(){
   drawBed();drawDyn();drawStack();
 }
 function refresh(){
-  peak=d;
+  d=Math.min(d,MAX);peak=d;
+  [...$('brands').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===brand));
+  $('src').textContent=BRANDS[brand].src;
   [...side.querySelectorAll('.sp')].forEach((b,i)=>b.setAttribute('aria-pressed',on[i]));
   $('fu').textContent=fu();$('du').textContent=du();$('ret').setAttribute('aria-pressed',ret);
   const ks=Object.keys(T);
   let h=`<tr><th>${du()}</th>${ks.map(k=>`<th style="border-bottom:3px solid ${T[k].c}">${T[k].he}</th>`).join('')}<th>הבחירה</th></tr>`;
-  for(let x=6;x<=MAX;x+=6)h+=`<tr><td>${Math.round(L(x))}</td>${ks.map(k=>`<td>${F(lbAt(k,x)).toFixed(1)}</td>`).join('')}<td><b>${F(total(x)).toFixed(1)}</b></td></tr>`;
+  const xs=[];for(let x=FROM;x<MAX;x+=6)xs.push(x);if(MAX-xs[xs.length-1]<3)xs.pop();xs.push(MAX);
+  for(const x of xs)h+=`<tr><td>${Math.round(L(x))}</td>${ks.map(k=>`<td>${F(lbAt(k,x)).toFixed(1)}</td>`).join('')}<td><b>${F(total(x)).toFixed(1)}</b></td></tr>`;
   $('tbl').innerHTML=h;
-  drawRuler();drawChart();update();
+  drawBed();drawRuler();drawChart();update();
 }
 
 /* motion */
@@ -222,7 +250,7 @@ function drag(svg,toInch){
   svg.addEventListener('pointerdown',e=>{
     if(id!==null)return;const p=pt(e);
     if(svg===bed&&p.y<HOME+d*PX-4){ // spring area: tap toggles
-      const i=XPOS.findIndex(x=>Math.abs(x-p.x)<17);if(i>=0&&p.y>HOOK-12)toggle(i);return}
+      const i=XPOS.findIndex(x=>Math.abs(x-p.x)<(ORDER.length>5?14:17));if(i>=0&&p.y>HOOK-12)toggle(i);return}
     stop();id=e.pointerId;svg.setPointerCapture(id);start={p,d};peak=d;
     if(svg===chart)set(toInch(p,start));
   });
@@ -241,7 +269,8 @@ $('demo').onclick=()=>{
   const tick=t=>{set(MAX/2*(1-Math.cos((t-t0)/1800*Math.PI)));raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
 };
-refresh();
+$('brands').onclick=e=>{const b=e.target.dataset.b;if(!b||b===brand)return;stop();brand=b;d=0;load();buildSide();buildSprings();refresh()};
+buildSide();buildSprings();refresh();
 </script>
 </body>
 </html>
